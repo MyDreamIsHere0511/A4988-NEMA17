@@ -1,0 +1,101 @@
+ÀÄmain
+   ÃÄMAIN  0/291  Ram=1
+   ³  ÃÄ@cinit1  (Inline)  Ram=0
+   ³  ÃÄLCD_Init  0/43  Ram=0
+   ³  ³  ÃÄ@delay_ms1  0/20  Ram=1
+   ³  ³  ÃÄLCD_I2C_Send_4Bit  0/31  Ram=3
+   ³  ³  ³  ÀÄLCD_I2C_Pulse_Enable  (Inline)  Ram=2
+   ³  ³  ³     ÃÄLCD_I2C_Expander_Write  0/71  Ram=2
+   ³  ³  ³     ³  ÃÄ@I2C_WRITE_1  0/92  Ram=1
+   ³  ³  ³     ³  ÀÄ@I2C_WRITE_1  0/92  Ram=1
+   ³  ³  ³     ÀÄLCD_I2C_Expander_Write  0/71  Ram=2
+   ³  ³  ³        ÀÄ*
+   ³  ³  ÃÄ@delay_ms1  0/20  Ram=1
+   ³  ³  ÃÄLCD_I2C_Send_4Bit  0/31  Ram=3
+   ³  ³  ³  ÀÄ*
+   ³  ³  ÃÄ@delay_ms1  0/20  Ram=1
+   ³  ³  ÃÄLCD_I2C_Send_4Bit  0/31  Ram=3
+   ³  ³  ³  ÀÄ*
+   ³  ³  ÃÄLCD_I2C_Send_4Bit  0/31  Ram=3
+   ³  ³  ³  ÀÄ*
+   ³  ³  ÃÄLCD_SendCommand  0/24  Ram=1
+   ³  ³  ³  ÀÄLCD_I2C_Send_Byte  (Inline)  Ram=5
+   ³  ³  ³     ÃÄLCD_I2C_Send_4Bit  0/31  Ram=3
+   ³  ³  ³     ³  ÀÄ*
+   ³  ³  ³     ÀÄLCD_I2C_Send_4Bit  0/31  Ram=3
+   ³  ³  ³        ÀÄ*
+   ³  ³  ÃÄLCD_SendCommand  0/24  Ram=1
+   ³  ³  ³  ÀÄ*
+   ³  ³  ÃÄLCD_SendCommand  0/24  Ram=1
+   ³  ³  ³  ÀÄ*
+   ³  ³  ÀÄLCD_Clear  0/7  Ram=0
+   ³  ³     ÃÄLCD_SendCommand  0/24  Ram=1
+   ³  ³     ³  ÀÄ*
+   ³  ³     ÀÄ@delay_ms1  0/20  Ram=1
+   ³  ÃÄshow_startup_screen  0/23  Ram=0
+   ³  ³  ÃÄLCD_Clear  0/7  Ram=0
+   ³  ³  ³  ÀÄ*
+   ³  ³  ÃÄLCD_Gotoxy  0/14  Ram=3
+   ³  ³  ³  ÀÄLCD_SendCommand  0/24  Ram=1
+   ³  ³  ³     ÀÄ*
+   ³  ³  ÃÄ@PSTRINGC7_653  0/132  Ram=4
+   ³  ³  ³  ÃÄLCD_PutChar  (Inline)  Ram=1
+   ³  ³  ³  ³  ÀÄLCD_I2C_Send_Byte  (Inline)  Ram=5
+   ³  ³  ³  ³     ÀÄ*
+   ³  ³  ³  ÀÄLCD_PutChar  (Inline)  Ram=1
+   ³  ³  ³     ÀÄ*
+   ³  ³  ÃÄLCD_Gotoxy  0/14  Ram=3
+   ³  ³  ³  ÀÄ*
+   ³  ³  ÀÄ@PSTRINGC7_653  0/132  Ram=4
+   ³  ³     ÀÄ*
+   ³  ÃÄ@delay_ms1  0/20  Ram=1
+   ³  ÃÄ@PSTRINGC7_9600_62_63  0/88  Ram=4
+   ³  ÃÄLCD_Clear  0/7  Ram=0
+   ³  ³  ÀÄ*
+   ³  ÃÄLCD_Gotoxy  0/14  Ram=3
+   ³  ³  ÀÄ*
+   ³  ÃÄ@PSTRINGC7_653  0/132  Ram=4
+   ³  ³  ÀÄ*
+   ³  ÃÄLCD_Gotoxy  0/14  Ram=3
+   ³  ³  ÀÄ*
+   ³  ÃÄ@PSTRINGC7_653  0/132  Ram=4
+   ³  ³  ÀÄ*
+   ³  ÃÄ@delay_ms1  0/20  Ram=1
+   ³  ÃÄshow_running_screen  0/33  Ram=1
+   ³  ³  ÃÄLCD_Clear  0/7  Ram=0
+   ³  ³  ³  ÀÄ*
+   ³  ³  ÃÄLCD_Gotoxy  0/14  Ram=3
+   ³  ³  ³  ÀÄ*
+   ³  ³  ÃÄ@PSTRINGC7_653  0/132  Ram=4
+   ³  ³  ³  ÀÄ*
+   ³  ³  ÃÄ@PSTRINGC7_653  0/132  Ram=4
+   ³  ³  ³  ÀÄ*
+   ³  ³  ÃÄLCD_Gotoxy  0/14  Ram=3
+   ³  ³  ³  ÀÄ*
+   ³  ³  ÀÄ@PSTRINGC7_653  0/132  Ram=4
+   ³  ³     ÀÄ*
+   ³  ÃÄ@PSTRINGCN7_9600_62_63  0/89  Ram=5
+   ³  ÃÄ@PRINTF_D_9600_62_63  0/91  Ram=6
+   ³  ³  ÃÄ@DIV88  0/21  Ram=3
+   ³  ³  ÀÄ@DIV88  0/21  Ram=3
+   ³  ÃÄ@PSTRINGC7_9600_62_63  0/88  Ram=4
+   ³  ÃÄshow_startup_screen  0/23  Ram=0
+   ³  ³  ÀÄ*
+   ³  ÃÄ@delay_ms1  0/20  Ram=1
+   ³  ÃÄ@PSTRINGCN7_9600_62_63  0/89  Ram=5
+   ³  ÃÄ@PRINTF_D_9600_62_63  0/91  Ram=6
+   ³  ³  ÀÄ*
+   ³  ÃÄshow_running_screen  0/33  Ram=1
+   ³  ³  ÀÄ*
+   ³  ÃÄset_direction  0/20  Ram=1
+   ³  ÃÄ@PSTRINGC7_9600_62_63  0/88  Ram=4
+   ³  ÃÄLCD_Clear  0/7  Ram=0
+   ³  ³  ÀÄ*
+   ³  ÃÄLCD_Gotoxy  0/14  Ram=3
+   ³  ³  ÀÄ*
+   ³  ÀÄ@PSTRINGC7_653  0/132  Ram=4
+   ³     ÀÄ*
+   ÀÄTIMER1_isr  0/91  Ram=2
+      ÃÄ@const688  0/207  Ram=0
+      ÃÄ@const688  0/207  Ram=0
+      ÀÄset_direction  0/20  Ram=1

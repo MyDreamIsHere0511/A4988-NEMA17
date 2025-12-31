@@ -1,0 +1,41 @@
+/**
+  ******************************************************************************
+  * Ten Tep      : LCD1602_I2C.h
+  * Tom Tat      : Thu vien dieu khien LCD 1602 qua module I2C (PCF8574)
+  * Vi Dieu Khien: PIC16F887 (CCS Compiler)
+  * Kiem tra     : Da xac thuc logic I2C chuan PCF8574
+  ******************************************************************************
+**/
+#ifndef __LCD1602_I2C_H
+#define __LCD1602_I2C_H
+
+#include <stdint.h> // Dam bao ho tro kieu uint8_t
+
+// --- CAU HINH DIA CHI I2C (QUAN TRONG) ---
+// Dia chi 7-bit cua PCF8574 thuong la 0x27.
+// CCS yeu cau dia chi 8-bit (bao gom bit R/W).
+// => 0x27 << 1 = 0x4E (Ghi)
+#ifndef LCD_I2C_ADDR
+#define LCD_I2C_ADDR 0x4E 
+#endif
+
+// --- User API Prototypes ---
+void LCD_Init(void);                      // Khoi tao LCD
+void LCD_Gotoxy(uint8_t x, uint8_t y);    // Di chuyen con tro (x:0-15, y:0-1)
+void LCD_Clear(void);                     // Xoa man hinh
+void LCD_PutChar(char Data);              // In 1 ky tu
+void LCD_Puts(char *s);                   // In chuoi ky tu
+void LCD_SendCommand(uint8_t command);    // Gui lenh tho (Raw command)
+
+// --- Cac ham dieu khien dich chuyen ---
+void LCD_CursorLeft(void);
+void LCD_CursorRight(void);
+void LCD_ShiftLeft(void);
+void LCD_ShiftRight(void);
+void LCD_ScrollLeft(uint8_t steps, uint16_t ms);
+void LCD_ScrollRight(uint8_t steps, uint16_t ms);
+
+// --- Dieu khien den nen ---
+void LCD_Backlight(uint8_t state); // 1: Bat, 0: Tat
+
+#endif

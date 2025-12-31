@@ -1,0 +1,38 @@
+// clang-format off
+/**
+  ******************************************************************************
+  * Ten Tep      :        LCD1602.h
+  * Tom Tat      :        Khai bao cac ham dieu khien LCD 1602.
+  *           
+  ******************************************************************************
+**/
+#ifndef __LCD1602_H
+#define __LCD1602_H
+
+ void LCD_Enable(void);
+
+ void LCD_Send4Bit( uint8_t  Data );
+ void LCD_SendCommand (uint8_t  command );
+
+ void LCD_Init ( void );
+void LCD_Gotoxy(uint8_t  x, uint8_t  y);
+void LCD_Clear();
+
+void LCD_PutChar ( uint8_t  Data );
+void LCD_Puts (uint8_t *s);
+
+void LCD_CursorLeft(void);
+void LCD_CursorRight(void);
+
+void LCD_ShiftLeft(void);
+void LCD_ShiftRight(void);
+
+void LCD_ScrollLeft(uint8_t steps, uint16_t ms);
+void LCD_ScrollRight(uint8_t steps, uint16_t ms);
+
+#endif
+/******************************KET THUC FILE******************************
+________________________________________________________*/
+
+
+

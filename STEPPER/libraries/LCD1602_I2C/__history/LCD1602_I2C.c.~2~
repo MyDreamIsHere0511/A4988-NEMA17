@@ -1,0 +1,407 @@
+// clang-format off
+/**
+  ******************************************************************************
+  * Ten Tep      :        LCD1602.c
+  * Tom Tat      :        Dinh nghia cac ham dieu khien LCD 1602.
+  *           
+  *
+  ******************************************************************************
+  * Chu Y        :   Phai dinh nghia cac chan su dung cho LCD vao file main.h
+                        PIC        AVR        8051
+#define     LCD_RS     PORTD0     PORTD.0     P0_0
+#define     LCD_RW     PORTD1     PORTD.1     P0_1
+#define     LCD_EN     PORTD2     PORTD.2     P0_2
+#define     LCD_D4     PORTD4     PORTD.4     P0_4
+#define     LCD_D5     PORTD5     PORTD.5     P0_5
+#define     LCD_D6     PORTD6     PORTD.6     P0_6
+#define     LCD_D7     PORTD7     PORTD.7     P0_7                   
+  ******************************************************************************        
+#define     LCD_RS_DDR      DDRD0     DDRD.0    P0_0  
+#define     LCD_RW_DDR      DDRD1     DDRD.1    P0_1  
+#define     LCD_EN_DDR      DDRD2     DDRD.2    P0_2  
+#define     LCD_D4_DDR      DDRD4     DDRD.4    P0_4  
+#define     LCD_D5_DDR      DDRD5     DDRD.5    P0_5  
+#define     LCD_D6_DDR      DDRD6     DDRD.6    P0_6  
+#define     LCD_D7_DDR      DDRD7     DDRD.7    P0_7    
+**/
+
+
+/************** --- THIET LAP GIAO TIEP (FUNCTION SET) --- *********************
+ * =============================================================================
+ * (Luu y: Chon 1 trong 2 che do duoi day tuy theo so day ket noi)
+ * 0x28 : Giao tiep 4-bit (D4-D7), Hien thi 2 dong
+ * 0x38 : Giao tiep 8-bit (D0-D7), Hien thi 2 dong
+
+GIAI THICH MA LENH KHOI TAO :
+ 1. Cau truc lenh:
+    Binary: 0 0 1 [DL] [N] [F] x x
+            8 7 6  5    4   3  2 1
+    
+    - Bit 5 (Lenh Function Set): Luon bang 1 khi set
+    - Bit 4 [DL] (Data Length) : 1 = 8-bit, 0 = 4-bit
+    - Bit 3 [N]  (Number Lines): 1 = 2 dong, 0 = 1 dong
+    - Bit 2 [F]  (Font Size)   : 1 = 5x10,   0 = 5x8 (Chuan kich thuoc 1 ky tu)
+ 
+ 2. Tinh toan cho LCD 1602 che do 4-bit:
+    - Dung 4 day (D4-D7)          => DL = 0
+    - Man hinh co 2 dong          => N  = 1
+    - Font chu chuan (5x8 dots)   => F  = 0
+ 
+    => Binary: 0 0 1 0   1 0 0 0
+       Hex   :    2         8
+    => KQ : 0x28
+ * =============================================================================
+ *******************************************************************************/
+
+
+/*********************************** BANG MA ***********************************
+ * =============================================================================
+ * BANG MA LENH LCD THONG DUNG 
+ * Dung cho ham LCD_SendCommand(cmd)
+ * 
+ *           *********************************
+ *           *Bit 5 mac dinh = 0 khi gui lenh*
+ *           *********************************
+ * 
+ * =============================================================================
+ * 0x01 : Clear Display                                      0000 0001
+ * 0x02 : Return Home                                        0000 0010
+ * 
+ * --- DDRAM ADDRESS ---
+ * Bit 7 = 1 (flag): Set vi tri
+ * 
+ * Bit 6-0: La Dia Chi muon den.
+ * 0x80 : Dau dong 1                                         1000 0000
+ * 0xC0 : Dau dong 2                                         1100 0000
+ *
+ * --- DISPLAY CONTROL ---
+ * Bit 3 = 1 (flag): Set Display Control
+ * 
+ * Bit 2 Man hinh  (D): 1=Bat  0=Tat
+ * Bit 1 Con tro   (C): 1=Bat  0=Tat
+ * Bit 0 Nhap nhay (B): 1=Bat  0=Tat
+ * 
+ * 0x0C : Tat con tro (Thuong dung nhat)                     0000 1100
+ * 0x0E : Bat con tro (Gach duoi)                            0000 1110
+ * 0x0F : Con tro nhap nhay (Blinking)                       0000 1111
+ * 0x08 : Tat hien thi (Man hinh den)                        0000 1000
+ *
+ * --- ENTRY MODE ---
+ * Bit 2 = 1 (flag): Set Entry Mode
+ * 
+ * Bit 1 : 1=Tang dan / 0=Giam dan
+ *
+ * 0x06 : Tu dong tang con tro khi viet chu (Mac dinh)       0000 0110
+ * 0x04 : Tu dong giam con tro (Viet nguoc)                  0000 0100
+ *
+ * --- SHIFT ---
+ * Bit 4 = 1 (flag): Set Shift
+ * 
+ * Bit 3 (S/C): 1=Shift Display, 0=Shift Cursor
+ * Bit 2 (R/L): 1=Shift Right,   0=Shift Left
+ * 
+ * 0x18 : Dich man hinh sang TRAI                            0001 1000
+ * 0x1C : Dich man hinh sang PHAI                            0001 1100
+ * 0x10 : Dich con tro sang TRAI                             0001 0000
+ * 0x14 : Dich con tro sang PHAI                             0001 0100
+ * =============================================================================
+ *******************************************************************************/
+
+
+/*********************************** VI DU ************************************
+  1. IN CHUOI CO BAN  
+    LCD_Init(); //sau khi khoi tao con tro nam mac dinh o vi tri 0,0
+    sprintf(str,"CLEMENT");
+    LCD_Puts(str);
+    ......
+    LCD_Init(); 
+    LCD_Puts("CLEMENT");
+  
+  2. IN KET HOP SO VA KY TU
+    uint8_t str[16],humi;
+    sprintf(str,"Do Am: %u",humi);
+    LCD_Gotoxy(0,1);
+    LCD_Puts(str);
+    LCD_PutChar('%');
+
+  3. HIEU UNG CUON CHU (Dung cho chuoi dai):
+    LCD_Clear();
+    LCD_Puts("CHUC MUNG NAM MOI 2026 - AN KHANG THINH VUONG"); // Chuoi rat dai
+    LCD_ScrollLeft(10, 500);   // cuon sang trai 10 o, moi lan cuon cach nhau 500ms
+
+  4. DICH CON TRO (De sua doi noi dung):
+        // Gia su man hinh dang hien: [Temp: 45C]
+    LCD_Gotoxy(6, 0);          // Dua con tro ve vi tri 6 (so '4')
+    LCD_CursorRight();         // Dich sang phai 1 -> so '5'
+    LCD_PutChar('8');          // Ghi so '8' de len so '5' => Hien thi: [Temp: 48C]
+*******************************************************************************/
+
+#include "..\..\main.h"
+#include "LCD1602_I2C.h"
+
+/*******************************************************************************
+ Ten Ham     :   LCD_Enable
+ Noi Dung    :   Gui tin hieu Enable den LCD (Tao xung kich hoat)
+ Tham Bien   :   Khong
+ Tra Ve      :   Khong
+ ********************************************************************************/
+
+ void LCD_Enable(void)
+{
+ LCD_EN=1;
+ delay_us(3);
+ LCD_EN=0;
+ delay_us(50); 
+}
+
+/*******************************************************************************
+ Ten Ham     :   LCD_Send4Bit
+ Noi Dung    :   Gui 4 bit du lieu thap ra cac chan Data
+ Tham Bien   :   Data: Bien chua 4 bit du lieu can gui
+ Tra Ve      :   Khong
+ ********************************************************************************/
+
+ void LCD_Send4Bit( uint8_t  Data )
+{
+ LCD_D4=(Data>>0)&0x01;
+ LCD_D5=(Data>>1)&0x01;
+ LCD_D6=(Data>>2)&0x01;
+ LCD_D7=(Data>>3)&0x01;
+}
+
+/*******************************************************************************
+ Ten Ham     :   LCD_SendCommand
+ Noi Dung    :   Gui 1 byte lenh dieu khien den LCD (Che do 4 bit)
+ Tham Bien   :   command: Byte lenh can gui (VD: 0x01 de xoa man hinh)
+ Tra Ve      :   Khong
+ ********************************************************************************/
+
+ void LCD_SendCommand (uint8_t  command )
+{
+LCD_Send4Bit  ( command >>4 );   /* Gui 4 bit cao */
+LCD_Enable () ;
+LCD_Send4Bit  ( command  );      /* Gui 4 bit thap*/
+LCD_Enable () ;
+}
+
+/*******************************************************************************
+ Ten Ham     :   LCD_Init
+ Noi Dung    :   Khoi tao LCD 1602 che do 4 bit, hien thi 2 hang
+ Tham Bien   :   Khong
+ Tra Ve      :   Khong
+ ********************************************************************************/
+
+ void LCD_Init ( void )
+{
+LCD_RS_DDR = DDROUT;  
+//LCD_RW_DDR = DDROUT;      
+LCD_EN_DDR = DDROUT;  
+LCD_D4_DDR = DDROUT;    
+LCD_D5_DDR = DDROUT;      
+LCD_D6_DDR = DDROUT;     
+LCD_D7_DDR = DDROUT; 
+LCD_Send4Bit(0x00);
+delay_ms(20);
+LCD_RS=0;
+//LCD_RW=0;
+LCD_Send4Bit(0x03);
+LCD_Enable();
+delay_ms(5);
+LCD_Enable();
+delay_us(100);
+LCD_Enable();
+LCD_Send4Bit(0x02);
+LCD_Enable();
+LCD_SendCommand( 0x28 );         // giao thuc 4 bit, hien thi 2 hang, ki tu 5x8
+LCD_SendCommand( 0x0c);          // cho phep hien thi man hinh
+LCD_SendCommand( 0x06 );         // tang ID, khong dich khung hinh
+LCD_Clear();                     // xoa toan bo khung hinh
+}
+
+/*******************************************************************************
+ Ten Ham     :   LCD_Gotoxy
+ Noi Dung    :   Di chuyen con tro den vi tri mong muon
+
+ GIAI THICH 
+ 1. Theo quy dinh cua nha san xuat (Datasheet HD44780):
+    - Bit cao nhat (Bit 7) phai luon duoc BAT LEN (Muc 1)
+    - Cac bit con lai la dia chi muon den 
+
+              1 0 0 0  0 0 0 0
+      => HEX :      0x80
+ 
+ 2. Cong thuc (0x80 + x):
+    DONG 1: Bat dau tu dia chi 0x00 cua bo nho
+      => Lenh = 0x80 + 0x00 + x = (0x80 + x)
+ 
+    DONG 2: Bat dau tu dia chi 0x40 cua bo nho
+      => Lenh = 0x80 + 0x40 + x = (0xC0 + x)
+ 
+  Tham Bien   :   x: Vi tri cot (0 - 15)
+                  y: Vi tri hang (0 / 1)
+  Tra Ve      :   Khong
+ ********************************************************************************/
+
+void LCD_Gotoxy(uint8_t  x, uint8_t  y)
+{
+  uint8_t  address;
+  if(!y)
+  address = (0x80+x); //dong 1
+  else
+  address = (0xC0+x); //dong 2
+  delay_ms(1);
+  LCD_SendCommand(address);
+  delay_ms(5);
+}
+
+/*******************************************************************************
+ Ten Ham     :   LCD_Clear
+ Noi Dung    :   Xoa toan bo noi dung dang hien thi tren LCD
+ Tham Bien   :   Khong
+ Tra Ve      :   Khong
+ ********************************************************************************/
+
+void LCD_Clear()
+{
+  LCD_SendCommand(0x01);  
+  delay_ms(5);
+}
+
+/*******************************************************************************
+ Ten Ham     :   LCD_PutChar
+ Noi Dung    :   In mot ky tu (Char) len man hinh tai vi tri con tro
+ Tham Bien   :   Data: Ky tu can in (VD: 'A', '5')
+ Tra Ve      :   Khong
+ ********************************************************************************/
+
+ void LCD_PutChar ( uint8_t  Data )
+{
+ LCD_RS=1;
+ LCD_SendCommand( Data );
+ LCD_RS=0;
+}
+
+/*******************************************************************************
+ Ten Ham     :   LCD_Puts
+ Noi Dung    :   In mot chuoi ky tu (String) len man hinh
+ Tham Bien   :   *s: Con tro tr den chuoi can in (VD: "Hello")
+ Tra Ve      :   Khong
+ ********************************************************************************/
+
+void LCD_Puts (char *s)
+{
+   while (*s)
+   {
+      LCD_PutChar(*s);
+      s++;
+   }
+}
+
+/*
+ * -----------------------------------------------------------------------------
+ * CACH TINH MA LENH DICH MAN HINH (SHIFT DISPLAY)
+ * Dua theo Datasheet HD44780 - Lenh: "Cursor or Display Shift"
+ *
+ * Cau truc lenh (Binary): 0 0 0 1 [S/C] [R/L] x x
+ * Trong do:
+ * - 4 bit dau (0001): Ma dinh danh lenh Shift.
+ * - Bit [S/C] (Screen/Cursor): 1 = Dich Man hinh, 0 = Dich Con tro.
+ * - Bit [R/L] (Right/Left)   : 1 = Sang Phai,     0 = Sang Trai.
+ * - x: Khong quan tam (thuong la 0).
+ *
+ * --- DICH CON TRO (CURSOR SHIFT) ---
+ * 1. DICH CON TRO TRAI S/C = 0, R/L = 0 => 0001 0000 => HEX: 0x10
+ * 2. DICH CON TRO PHAI S/C = 0, R/L = 1 => 0001 0100 => HEX: 0x14
+ * 
+ * --- DICH MAN HINH (DISPLAY SHIFT) ---
+ * 1. DICH MAN HINH TRAI: S/C=1, R/L=0 => 0001 1000 => HEX: 0x18
+ * 2. DICH MAN HINH PHAI: S/C=1, R/L=1 => 0001 1100 => HEX: 0x1C
+ * ---------------------------------------------------------------------------
+ */
+/*******************************************************************************
+ Ten Ham     :   LCD_CursorLeft
+ Noi Dung    :   Dich CON TRO sang TRAI 1 (Dung de sua vi tri nhap lieu)
+ Tham Bien   :   Khong
+ Tra Ve      :   Khong
+ ********************************************************************************/
+void LCD_CursorLeft(void)
+{
+    LCD_SendCommand(0x10); 
+}
+
+/*******************************************************************************
+ Ten Ham     :   LCD_CursorRight
+ Noi Dung    :   Dich CON TRO sang PHAI 1
+ Tham Bien   :   Khong
+ Tra Ve      :   Khong
+ ********************************************************************************/
+void LCD_CursorRight(void)
+{
+    LCD_SendCommand(0x14); 
+}
+
+/*******************************************************************************
+Ten Ham     :   LCD_ShiftLeft
+Noi Dung    :   Dich toan bo man hinh sang TRAI 1
+Tham Bien   :   Khong
+Tra Ve      :   Khong
+********************************************************************************/
+void LCD_ShiftLeft(void)
+{
+    LCD_SendCommand(0x18); 
+}
+
+/*******************************************************************************
+Ten Ham     :   LCD_ShiftRight
+Noi Dung    :   Dich toan bo man hinh sang PHAI 1
+Tham Bien   :   Khong
+Tra Ve      :   Khong
+********************************************************************************/
+void LCD_ShiftRight(void)
+{
+    LCD_SendCommand(0x1C); 
+}
+
+/*******************************************************************************
+Ten Ham     :   LCD_ScrollLeft
+Noi Dung    :   Cuon chu sang TRAI
+Tham Bien   :   steps: So o muon dich chuyen
+                ms: Thoi gian cho giua moi lan dich (ms)
+Tra Ve      :   Khong
+LUU Y       :   Ham nay se lam treo chip trong thoi gian chay
+                Can nhac ky truoc khi dung trong du an thoi gian thuc
+********************************************************************************/
+void LCD_ScrollLeft(uint8_t steps, uint16_t ms)
+{
+    uint8_t i;
+    for(i = 0; i < steps; i++)
+    {
+        LCD_ShiftLeft();
+        delay_ms(ms);
+    }
+}
+
+/*******************************************************************************
+Ten Ham     :   LCD_ScrollRight
+Noi Dung    :   Cuon chu sang PHAI
+Tham Bien   :   steps: So o muon dich chuyen
+                ms: Thoi gian cho giua moi lan dich (ms)
+Tra Ve      :   Khong
+LUU Y       :   Ham nay se lam treo chip trong thoi gian chay
+                Can nhac ky truoc khi dung trong du an thoi gian thuc
+********************************************************************************/
+void LCD_ScrollRight(uint8_t steps, uint16_t ms)
+{
+    uint8_t i;
+    for(i = 0; i < steps; i++)
+    {
+        LCD_ShiftRight();
+        delay_ms(ms);
+    }
+}
+//-------------------END OF FILE -----------------------
+//------------------------------------------------------
+
+
+
+

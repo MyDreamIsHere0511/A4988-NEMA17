@@ -1,0 +1,75 @@
+[PROJECT]
+Target=main.hex
+Processor_Text=PIC16F887
+CCSVerions=5.025
+Compiler=PCM
+CCSVersion=5.025
+[Target Data]
+FileList=main.c
+[Directories]
+Include=
+[C:\Users\asus\Documents\5_VDK\STEPPER\main]
+Type=4
+[mru-list]
+1=main.c
+
+[ProjectLog]
+Days=2
+D1=30-12-2025
+D1_L=23
+D1_L1=[63873]Project Opened.
+D1_L2=[63886]Started Editing.
+D1_L3=[64337]Stopped Editing.
+D1_L4=[64510]Started Editing.
+D1_L5=[64950]Stopped Editing.
+D1_L6=[66051]Started Editing.
+D1_L7=[66351]Stopped Editing.
+D1_L8=[66565]Started Editing.
+D1_L9=[66873]Stopped Editing.
+D1_L10=[67035]Started Editing.
+D1_L11=[67510]Stopped Editing.
+D1_L12=[69236]Started Editing.
+D1_L13=[69536]Stopped Editing.
+D1_L14=[69594]Started Editing.
+D1_L15=[69897]Stopped Editing.
+D1_L16=[70085]Started Editing.
+D1_L17=[77594]Stopped Editing.
+D1_L18=[77777]Started Editing.
+D1_L19=[78077]Stopped Editing.
+D1_L20=[78152]Started Editing.
+D1_L21=[78609]Stopped Editing.
+D1_L22=[78871]Started Editing.
+D1_L23=[79171]Stopped Editing.
+D2=31-12-2025
+D2_L=17
+D2_L1=[2112]Started Editing.
+D2_L2=[3025]Stopped Editing.
+D2_L3=[3536]Started Editing.
+D2_L4=[4763]Stopped Editing.
+D2_L5=[4845]Started Editing.
+D2_L6=[5280]Stopped Editing.
+D2_L7=[5600]Started Editing.
+D2_L8=[6416]Stopped Editing.
+TotalEdit=182
+TotalDebug=0
+D2_E=182
+D2_D=0
+D2_L9=[7072]Project Closed.
+D2_L10=[33645]Project Opened.
+D2_L11=[33716]Project Closed.
+D2_L12=[38413]Project Opened.
+D2_L13=[38443]Started Editing.
+D2_L14=[39253]Stopped Editing.
+D2_L15=[39903]Started Editing.
+D2_L16=[40202]Stopped Editing.
+D2_L17=[40202]Project Closed.
+
+[Opened Files]
+1=main.c
+2=main.h
+3=
+[main.c]
+Type=4
+[Units]
+Count=1
+1=main (main)
